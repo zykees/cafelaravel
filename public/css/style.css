@@ -1,0 +1,54 @@
+/* Custom styles */
+.modal-header {
+    background-color: #f8f9fa;
+    border-bottom: 1px solid #dee2e6;
+}
+
+.modal-footer {
+    background-color: #f8f9fa;
+    border-top: 1px solid #dee2e6;
+}
+
+.form-control.is-invalid {
+    border-color: #dc3545;
+}
+
+.invalid-feedback {
+    display: none;
+    width: 100%;
+    margin-top: 0.25rem;
+    font-size: 80%;
+    color: #dc3545;
+}
+
+.form-control.is-invalid ~ .invalid-feedback {
+    display: block;
+}
+
+/* Table styles */
+.table-responsive {
+    margin-bottom: 1rem;
+}
+
+.table th {
+    background-color: #f8f9fa;
+}
+
+/* Button styles */
+.btn-group {
+    display: inline-flex;
+}
+
+.btn-group > .btn {
+    margin-right: 2px;
+}
+
+/* Form styles */
+.form-label {
+    font-weight: 500;
+}
+
+.required:after {
+    content: " *";
+    color: #dc3545;
+}

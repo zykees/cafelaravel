@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ทดสอบการแก้ไขการจอง</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="container py-5">
+        <h2>ทดสอบการเพิ่ม/ลบ กิจกรรมและอาหาร</h2>
+        
+        <!-- กิจกรรม -->
+        <div class="mb-4">
+            <h5>เลือกกิจกรรม</h5>
+            <div class="input-group">
+                <select class="form-select" id="activity">
+                    <option value="">เลือกกิจกรรม</option>
+                    <option value="1" data-price="100">กิจกรรมทำอาหาร - 100 บาท</option>
+                    <option value="2" data-price="150">กิจกรรมศิลปะ - 150 บาท</option>
+                    <option value="3" data-price="200">กิจกรรมวิทยาศาสตร์ - 200 บาท</option>
+                </select>
+                <button type="button" class="btn btn-primary" id="addActivity">
+                    <i class="fas fa-plus"></i> เพิ่มกิจกรรม
+                </button>
+            </div>
+        </div>
+
+        <div class="table-responsive mb-4">
+            <table class="table" id="selectedActivities">
+                <thead>
+                    <tr>
+                        <th>กิจกรรม</th>
+                        <th>ราคา/คน</th>
+                        <th>จำนวนคน</th>
+                        <th>ราคารวม</th>
+                        <th>จัดการ</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Existing activities will be displayed here -->
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <td colspan="3" class="text-end fw-bold">รวมค่ากิจกรรม:</td>
+                        <td colspan="2" id="totalPrice" class="fw-bold">0 บาท</td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+
+        <!-- อาหาร -->
+        <div class="mb-4">
+            <h5>เลือกอาหาร</h5>
+            <div class="input-group">
+                <select class="form-select" id="food">
+                    <option value="">เลือกอาหาร</option>
+                    <option value="1" data-price="50">ข้าวผัด - 50 บาท</option>
+                    <option value="2" data-price="60">ผัดไทย - 60 บาท</option>
+                    <option value="3" data-price="45">ข้าวต้ม - 45 บาท</option>
+                </select>
+                <button type="button" class="btn btn-primary" id="addFood">
+                    <i class="fas fa-plus"></i> เพิ่มอาหาร
+                </button>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table" id="selectedFoods">
+                <thead>
+                    <tr>
+                        <th>รายการอาหาร</th>
+                        <th>ราคา/กล่อง</th>
+                        <th>จำนวนกล่อง</th>
+                        <th>ราคารวม</th>
+                        <th>จัดการ</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Selected foods will be displayed here -->
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <td colspan="3" class="text-end fw-bold">รวมค่าอาหาร:</td>
+                        <td colspan="2" id="totalFoodPrice" class="fw-bold">0 บาท</td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+
+        <!-- ฟิลด์ที่ใช้สำหรับคำนวณจำนวนคน -->
+        <div class="row mt-4">
+            <div class="col-md-4">
+                <label>จำนวนนักเรียน</label>
+                <input type="number" class="form-control" id="student_count" value="20" min="0">
+            </div>
+            <div class="col-md-4">
+                <label>จำนวนครู</label>
+                <input type="number" class="form-control" id="teacher_count" value="2" min="0">
+            </div>
+            <div class="col-md-4">
+                <label>จำนวนผู้ปกครอง</label>
+                <input type="number" class="form-control" id="parent_count" value="5" min="0">
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        console.log('Page loaded - testing activity and food management');
+        
+        // Activities handling
+        const addActivityBtn = document.getElementById('addActivity');
+        const activitySelect = document.getElementById('activity');
+        const selectedActivitiesTable = document.getElementById('selectedActivities');
+        
+        console.log('Activity elements check:', {
+            addActivityBtn: addActivityBtn,
+            activitySelect: activitySelect,
+            selectedActivitiesTable: selectedActivitiesTable
+        });
+        
+        if (!addActivityBtn || !activitySelect || !selectedActivitiesTable) {
+            console.error('Activity elements missing!');
+            return;
+        }
+        
+        const selectedActivitiesTableBody = selectedActivitiesTable.getElementsByTagName('tbody')[0];
+        
+        // Function to update activity total price
+        function updateActivityTotal(row) {
+            const participantsInput = row.querySelector('.activity-participants');
+            const participants = parseInt(participantsInput.value) || 0;
+            const price = parseFloat(participantsInput.dataset.price) || 0;
+            const total = participants * price;
+            row.querySelector('.activity-total').textContent = `${total.toLocaleString()} บาท`;
+            updateTotalPrice();
+        }
+
+        // Function to update total price
+        function updateTotalPrice() {
+            let total = 0;
+            document.querySelectorAll('#selectedActivities tbody tr').forEach(row => {
+                const priceText = row.querySelector('.activity-total').textContent;
+                if (priceText) {
+                    total += parseFloat(priceText.replace(/[^0-9.-]+/g, '')) || 0;
+                }
+            });
+            const totalElement = document.getElementById('totalPrice');
+            if (totalElement) {
+                totalElement.textContent = `${total.toLocaleString()} บาท`;
+            }
+        }
+
+        // Add new activity
+        addActivityBtn.addEventListener('click', function() {
+            console.log('Add activity button clicked');
+            const selectedOption = activitySelect.options[activitySelect.selectedIndex];
+            if (!selectedOption.value) {
+                console.log('No activity selected');
+                return;
+            }
+
+            const activityId = selectedOption.value;
+            console.log('Selected activity ID:', activityId);
+            
+            if (document.querySelector(`tr[data-activity-id="${activityId}"]`)) {
+                alert('กิจกรรมนี้ถูกเลือกแล้ว');
+                return;
+            }
+
+            const totalParticipants = 
+                parseInt(document.getElementById('student_count').value || 0) +
+                parseInt(document.getElementById('teacher_count').value || 0) +
+                parseInt(document.getElementById('parent_count').value || 0);
+
+            const activityPrice = parseFloat(selectedOption.dataset.price) || 0;
+            console.log('Activity details:', {
+                price: activityPrice,
+                participants: totalParticipants,
+                name: selectedOption.text
+            });
+
+            const row = selectedActivitiesTableBody.insertRow();
+            row.dataset.activityId = activityId;
+            row.innerHTML = `
+                <td>
+                    ${selectedOption.text}
+                    <input type="hidden" name="activities[]" value="${activityId}">
+                </td>
+                <td>${activityPrice.toLocaleString()} บาท</td>
+                <td>
+                    <div class="input-group input-group-sm" style="width: 120px;">
+                        <button type="button" class="btn btn-outline-secondary decrease-participants">-</button>
+                        <input type="number" class="form-control text-center activity-participants" 
+                               name="activity_participants[]" value="${totalParticipants || 1}" min="1"
+                               data-price="${activityPrice}">
+                        <button type="button" class="btn btn-outline-secondary increase-participants">+</button>
+                    </div>
+                </td>
+                <td class="activity-total">${((totalParticipants || 1) * activityPrice).toLocaleString()} บาท</td>
+                <td>
+                    <button type="button" class="btn btn-danger btn-sm remove-activity">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </td>
+            `;
+
+            updateTotalPrice();
+            activitySelect.value = '';
+            console.log('Activity added successfully');
+        });
+
+        // Handle activity participants changes and removal
+        selectedActivitiesTable.addEventListener('click', function(e) {
+            const target = e.target;
+            const row = target.closest('tr');
+            if (!row) return;
+
+            if (target.closest('.decrease-participants')) {
+                const input = row.querySelector('.activity-participants');
+                const currentValue = parseInt(input.value) || 1;
+                if (currentValue > 1) {
+                    input.value = currentValue - 1;
+                    updateActivityTotal(row);
+                }
+            } else if (target.closest('.increase-participants')) {
+                const input = row.querySelector('.activity-participants');
+                const currentValue = parseInt(input.value) || 0;
+                input.value = currentValue + 1;
+                updateActivityTotal(row);
+            } else if (target.closest('.remove-activity') || target.classList.contains('fa-times')) {
+                console.log('Removing activity row');
+                row.remove();
+                updateTotalPrice();
+            }
+        });
+
+        // Handle manual input changes for activity participants
+        selectedActivitiesTable.addEventListener('input', function(e) {
+            if (e.target.classList.contains('activity-participants')) {
+                const row = e.target.closest('tr');
+                updateActivityTotal(row);
+            }
+        });
+
+        // Food Management
+        const addFoodBtn = document.getElementById('addFood');
+        const foodSelect = document.getElementById('food');
+        const selectedFoodsTable = document.getElementById('selectedFoods');
+        
+        console.log('Food elements check:', {
+            addFoodBtn: addFoodBtn,
+            foodSelect: foodSelect,
+            selectedFoodsTable: selectedFoodsTable
+        });
+        
+        if (!addFoodBtn || !foodSelect || !selectedFoodsTable) {
+            console.error('Food elements missing!');
+            return;
+        }
+        
+        const selectedFoodsTableBody = selectedFoodsTable.getElementsByTagName('tbody')[0];
+
+        // Function to update food total price
+        function updateFoodTotal(row) {
+            const quantityInput = row.querySelector('.food-quantity');
+            const quantity = parseInt(quantityInput.value) || 0;
+            const price = parseFloat(quantityInput.dataset.price) || 0;
+            const total = quantity * price;
+            row.querySelector('.food-total').textContent = `${total.toLocaleString()} บาท`;
+            updateTotalFoodPrice();
+        }
+
+        // Function to update total food price
+        function updateTotalFoodPrice() {
+            let total = 0;
+            document.querySelectorAll('#selectedFoods tbody tr').forEach(row => {
+                const priceText = row.querySelector('.food-total').textContent;
+                if (priceText) {
+                    total += parseFloat(priceText.replace(/[^0-9.-]+/g, '')) || 0;
+                }
+            });
+            const totalElement = document.getElementById('totalFoodPrice');
+            if (totalElement) {
+                totalElement.textContent = `${total.toLocaleString()} บาท`;
+            }
+        }
+
+        // Add new food
+        addFoodBtn.addEventListener('click', function() {
+            console.log('Add food button clicked');
+            const selectedOption = foodSelect.options[foodSelect.selectedIndex];
+            if (!selectedOption.value) {
+                console.log('No food selected');
+                return;
+            }
+
+            const foodId = selectedOption.value;
+            console.log('Selected food ID:', foodId);
+            
+            if (document.querySelector(`tr[data-food-id="${foodId}"]`)) {
+                alert('รายการอาหารนี้ถูกเลือกแล้ว');
+                return;
+            }
+
+            const foodPrice = parseFloat(selectedOption.dataset.price) || 0;
+            console.log('Food details:', {
+                price: foodPrice,
+                name: selectedOption.text
+            });
+
+            const row = selectedFoodsTableBody.insertRow();
+            row.dataset.foodId = foodId;
+            row.innerHTML = `
+                <td>
+                    ${selectedOption.text}
+                    <input type="hidden" name="foods[]" value="${foodId}">
+                </td>
+                <td>${foodPrice.toLocaleString()} บาท</td>
+                <td>
+                    <div class="input-group input-group-sm" style="width: 120px;">
+                        <button type="button" class="btn btn-outline-secondary decrease-quantity">-</button>
+                        <input type="number" class="form-control text-center food-quantity" 
+                               name="food_quantities[]" value="1" min="1"
+                               data-price="${foodPrice}">
+                        <button type="button" class="btn btn-outline-secondary increase-quantity">+</button>
+                    </div>
+                </td>
+                <td class="food-total">${foodPrice.toLocaleString()} บาท</td>
+                <td>
+                    <button type="button" class="btn btn-danger btn-sm remove-food">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </td>
+            `;
+
+            updateTotalFoodPrice();
+            foodSelect.value = '';
+            console.log('Food added successfully');
+        });
+
+        // Handle food quantity changes and removal
+        selectedFoodsTable.addEventListener('click', function(e) {
+            const target = e.target;
+            const row = target.closest('tr');
+            if (!row) return;
+
+            if (target.closest('.decrease-quantity')) {
+                const input = row.querySelector('.food-quantity');
+                const currentValue = parseInt(input.value) || 1;
+                if (currentValue > 1) {
+                    input.value = currentValue - 1;
+                    updateFoodTotal(row);
+                }
+            } else if (target.closest('.increase-quantity')) {
+                const input = row.querySelector('.food-quantity');
+                const currentValue = parseInt(input.value) || 0;
+                input.value = currentValue + 1;
+                updateFoodTotal(row);
+            } else if (target.closest('.remove-food') || target.classList.contains('fa-times')) {
+                console.log('Removing food row');
+                row.remove();
+                updateTotalFoodPrice();
+            }
+        });
+
+        // Handle manual input changes for food quantities
+        selectedFoodsTable.addEventListener('input', function(e) {
+            if (e.target.classList.contains('food-quantity')) {
+                const row = e.target.closest('tr');
+                updateFoodTotal(row);
+            }
+        });
+
+        // Calculate initial total prices
+        updateTotalPrice();
+        updateTotalFoodPrice();
+    });
+    </script>
+</body>
+</html>

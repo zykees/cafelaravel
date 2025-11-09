@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test JavaScript</title>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('JavaScript is working!');
+            alert('JavaScript is working!');
+            
+            const addBtn = document.getElementById('addBtn');
+            if (addBtn) {
+                addBtn.addEventListener('click', function() {
+                    alert('Button clicked!');
+                    console.log('Button clicked!');
+                });
+            } else {
+                console.error('Button not found!');
+            }
+        });
+    </script>
+</head>
+<body>
+    <h1>Test JavaScript</h1>
+    <button id="addBtn">Test Button</button>
+    <div id="result"></div>
+</body>
+</html>
